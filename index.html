@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>FIAP ON</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            color: white;
+            overflow-x: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            animation: fadeIn 0.3s;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Header */
+        .header {
+            background: #000;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #333;
+        }
+
+        .header-title {
+            flex: 1;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .fiap-logo {
+            color: #E91E63;
+            font-size: 24px;
+            font-weight: 300;
+            letter-spacing: 4px;
+        }
+
+        .on-badge {
+            background: #E91E63;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .menu-icon {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #E91E63;
+            cursor: pointer;
+        }
+
+        /* Splash Screen */
+        #splashScreen {
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(180deg, #2B0F2C 0%, #1A0F1C 100%);
+        }
+
+        .splash-logo {
+            font-size: 48px;
+            color: #E91E63;
+            letter-spacing: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .splash-logo .badge {
+            background: #E91E63;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* Loading Screen */
+        #loadingScreen {
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 30px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #333;
+            animation: pulse 1.5s infinite;
+        }
+
+        .dot.active {
+            background: #E91E63;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .loading-text {
+            color: #666;
+            letter-spacing: 2px;
+            font-size: 14px;
+        }
+
+        /* Home Screen */
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            color: #E91E63;
+            font-size: 32px;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .course-section {
+            margin-bottom: 30px;
+        }
+
+        .course-header {
+            color: #E91E63;
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .course-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #222;
+            cursor: pointer;
+        }
+
+        .course-item:active {
+            background: #111;
+        }
+
+        .play-icon {
+            color: #00BCD4;
+            margin-right: 15px;
+            font-size: 20px;
+        }
+
+        .course-text {
+            flex: 1;
+            color: #aaa;
+        }
+
+        .more-icon {
+            color: #444;
+        }
+
+        /* Side Menu */
+        .side-menu {
+            position: fixed;
+            left: -80px;
+            top: 0;
+            width: 80px;
+            height: 100%;
+            background: #000;
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            transition: left 0.3s;
+            z-index: 1000;
+        }
+
+        .side-menu.active {
+            left: 0;
+        }
+
+        .menu-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 80px;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 999;
+        }
+
+        .menu-overlay.active {
+            display: block;
+        }
+
+        .side-menu-item {
+            color: #E91E63;
+            font-size: 28px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .side-menu-item:active {
+            transform: scale(1.2);
+        }
+
+        /* Card Screen */
+        .card-controls {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .card-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .card {
+            width: 300px;
+            height: 480px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            padding: 30px;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        .card-photo {
+            width: 150px;
+            height: 200px;
+            background: #333;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .card-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-photo-icon {
+            font-size: 60px;
+            color: #666;
+        }
+
+        .card-logo {
+            color: #E91E63;
+            font-size: 42px;
+            letter-spacing: 6px;
+            margin-bottom: 30px;
+        }
+
+        .card-name {
+            color: #E91E63;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .card-title {
+            color: #E91E63;
+            font-size: 10px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .card-divider {
+            width: 200px;
+            height: 2px;
+            background: #E91E63;
+            margin: 20px 0;
+        }
+
+        .card-info {
+            color: #E91E63;
+            font-size: 12px;
+            margin: 8px 0;
+            letter-spacing: 0.5px;
+        }
+
+        /* Settings Screen */
+        .settings-content {
+            padding: 20px;
+            background: #1A0F1C;
+        }
+
+        .photo-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .photo-preview {
+            width: 150px;
+            height: 200px;
+            background: #333;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .upload-btn {
+            background: #E91E63;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .settings-section {
+            margin-bottom: 30px;
+        }
+
+        .settings-title {
+            color: #E91E63;
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #E91E63;
+            border-radius: 5px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .save-btn {
+            background: #E91E63;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 30px auto;
+            font-weight: bold;
+        }
+
+        /* Icons */
+        .icon::before {
+            font-family: monospace;
+            font-weight: bold;
+        }
+        
+        .icon-menu::before { content: "☰"; }
+        .icon-layers::before { content: "⊞"; }
+        .icon-back::before { content: "←"; }
+        .icon-play::before { content: "▶"; }
+        .icon-more::before { content: "•••"; }
+        .icon-calendar::before { content: "📅"; }
+        .icon-badge::before { content: "🎫"; }
+        .icon-people::before { content: "👥"; }
+        .icon-refresh::before { content: "🔄"; }
+        .icon-settings::before { content: "⚙️"; }
+        .icon-power::before { content: "⏻"; }
+        .icon-share::before { content: "↗"; }
+        .icon-qr::before { content: "▦"; }
+        .icon-expand::before { content: "⛶"; }
+        .icon-person::before { content: "👤"; }
+        .icon-close::before { content: "✕"; }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splashScreen" class="screen active">
+        <div class="splash-logo">
+            FIAP
+            <span class="badge">ON</span>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="screen">
+        <div class="header">
+            <div class="menu-icon icon icon-menu"></div>
+            <div class="header-title">
+                <span class="fiap-logo">FIAP</span>
+                <span class="on-badge">ON</span>
+            </div>
+            <div class="menu-icon icon icon-layers"></div>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+            <div class="loading-dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+            <div class="loading-text">AGUARDE, CARREGANDO...</div>
+        </div>
+    </div>
+
+    <!-- Home Screen -->
+    <div id="homeScreen" class="screen">
+        <div class="header">
+            <div class="menu-icon icon icon-menu" onclick="toggleMenu()"></div>
+            <div class="header-title">
+                <span class="fiap-logo">FIAP</span>
+                <span class="on-badge">ON</span>
+            </div>
+            <div class="menu-icon icon icon-layers"></div>
+        </div>
+        <div class="content">
+            <div class="section-title">PÓS TECH</div>
+            <div class="subtitle">FASE 1 - WELCOME TO MACHINE<br>LEARNING ENGINEERING</div>
+            
+            <div class="course-section">
+                <div class="course-header">Welcome to Fundamentos ML</div>
+                <div class="course-item">
+                    <span class="play-icon icon icon-play"></span>
+                    <span class="course-text">Welcome to Fundamentos ML</span>
+                    <span class="more-icon icon icon-more"></span>
+                </div>
+            </div>
+
+            <div class="course-section">
+                <div class="course-header">Fundamentos de IA e Machine Learning</div>
+                <div class="course-item">
+                    <span class="play-icon icon icon-play"></span>
+                    <span class="course-text">Aula 1 - Python para ML</span>
+                    <span class="more-icon icon icon-more"></span>
+                </div>
+                <div class="course-item">
+                    <span class="play-icon icon icon-play"></span>
+                    <span class="course-text">Aula 2 - Fundamentos de Python</span>
+                    <span class="more-icon icon icon-more"></span>
+                </div>
+                <div class="course-item">
+                    <span class="play-icon icon icon-play"></span>
+                    <span class="course-text">Aula 3 - Criação de módulos e b...</span>
+                    <span class="more-icon icon icon-more"></span>
+                </div>
+                <div class="course-item">
+                    <span class="play-icon icon icon-play"></span>
+                    <span class="course-text">Aula 4 - Criação de APIs com py...</span>
+                    <span class="more-icon icon icon-more"></span>
+                </div>
+                <div class="course-item">
+                    <span class="play-icon icon icon-play"></span>
+                    <span class="course-text">Aula 5 - Frameworks de ML em...</span>
+                    <span class="more-icon icon icon-more"></span>
+                </div>
+                <div class="course-item">
+                    <span class="play-icon icon icon-play"></span>
+                    <span class="course-text">Aula 6 - Publicação de um mod...</span>
+                    <span class="more-icon icon icon-more"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Side Menu -->
+        <div class="side-menu" id="sideMenu">
+            <div class="side-menu-item icon icon-calendar"></div>
+            <div class="side-menu-item icon icon-badge" onclick="showCard()"></div>
+            <div class="side-menu-item icon icon-people"></div>
+            <div class="side-menu-item icon icon-refresh"></div>
+            <div class="side-menu-item icon icon-settings" onclick="showSettings()"></div>
+            <div class="side-menu-item icon icon-power"></div>
+        </div>
+        <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+    </div>
+
+    <!-- Card Screen -->
+    <div id="cardScreen" class="screen">
+        <div class="header">
+            <div class="menu-icon icon icon-back" onclick="showHome()"></div>
+            <div class="header-title">
+                <span class="fiap-logo">FIAP</span>
+                <span class="on-badge">ON</span>
+            </div>
+            <div class="menu-icon icon icon-layers"></div>
+        </div>
+        <div class="card-controls">
+            <button class="control-btn icon icon-refresh" onclick="flipCard()"></button>
+            <button class="control-btn icon icon-expand"></button>
+            <button class="control-btn icon icon-share"></button>
+            <button class="control-btn icon icon-qr"></button>
+        </div>
+        <div class="card-container">
+            <div class="card" id="card" onclick="flipCard()">
+                <div class="card-face card-front">
+                    <div class="card-photo" id="cardPhotoFront">
+                        <span class="card-photo-icon icon icon-person"></span>
+                    </div>
+                    <div class="card-logo">FIAP</div>
+                    <div class="card-name" id="cardName">NOME DO ESTUDANTE</div>
+                    <div class="card-title" id="cardTitle">NOME DO CURSO</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="card-logo">FIAP</div>
+                    <div class="card-divider"></div>
+                    <div class="card-info" id="cardRM">RM: 000000</div>
+                    <div class="card-info" id="cardRG">RG: 00.000.000-0</div>
+                    <div class="card-info" id="cardBirth">DATA DE NASCIMENTO: 00/00/0000</div>
+                    <div class="card-info" id="cardCPF">CPF: 000.000.000-00</div>
+                    <div class="card-info" id="cardValidity">VALIDADE: MÊS/ANO</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settingsScreen" class="screen">
+        <div class="header">
+            <div class="menu-icon icon icon-back" onclick="showHome()"></div>
+            <div class="header-title">
+                <span style="color: white;">Configurações do Cartão</span>
+            </div>
+            <div style="width: 30px;"></div>
+        </div>
+        <div class="content settings-content">
+            <div class="photo-upload">
+                <div class="photo-preview" id="photoPreview">
+                    <span class="card-photo-icon icon icon-person"></span>
+                </div>
+                <input type="file" id="photoInput" accept="image/*" style="display: none;" onchange="handlePhotoUpload(event)">
+                <button class="upload-btn" onclick="document.getElementById('photoInput').click()">
+                    📷 Escolher Foto
+                </button>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-title">FRENTE DO CARTÃO</div>
+                <div class="input-group">
+                    <label class="input-label">Nome</label>
+                    <input type="text" class="input-field" id="inputName" value="NOME DO ESTUDANTE">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Título/Curso</label>
+                    <input type="text" class="input-field" id="inputTitle" value="NOME DO CURSO">
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-title">VERSO DO CARTÃO</div>
+                <div class="input-group">
+                    <label class="input-label">RM</label>
+                    <input type="text" class="input-field" id="inputRM" value="RM: 000000">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">RG</label>
+                    <input type="text" class="input-field" id="inputRG" value="RG: 00.000.000-0">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Data de Nascimento</label>
+                    <input type="text" class="input-field" id="inputBirth" value="DATA DE NASCIMENTO: 00/00/0000">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">CPF</label>
+                    <input type="text" class="input-field" id="inputCPF" value="CPF: 000.000.000-00">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Validade</label>
+                    <input type="text" class="input-field" id="inputValidity" value="VALIDADE: MÊS/ANO">
+                </div>
+            </div>
+
+            <button class="save-btn" onclick="saveSettings()">SALVAR CONFIGURAÇÕES</button>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let currentScreen = 'splash';
+        let cardPhoto = null;
+
+        // Initialize
+        window.onload = function() {
+            loadSettings();
+            setTimeout(() => {
+                showScreen('loading');
+                setTimeout(() => {
+                    showScreen('home');
+                }, 2000);
+            }, 2000);
+        };
+
+        // Screen Navigation
+        function showScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            
+            switch(screenName) {
+                case 'splash':
+                    document.getElementById('splashScreen').classList.add('active');
+                    break;
+                case 'loading':
+                    document.getElementById('loadingScreen').classList.add('active');
+                    break;
+                case 'home':
+                    document.getElementById('homeScreen').classList.add('active');
+                    closeMenu();
+                    break;
+                case 'card':
+                    document.getElementById('cardScreen').classList.add('active');
+                    break;
+                case 'settings':
+                    document.getElementById('settingsScreen').classList.add('active');
+                    break;
+            }
+            currentScreen = screenName;
+        }
+
+        function showHome() {
+            showScreen('home');
+        }
+
+        function showCard() {
+            closeMenu();
+            showScreen('card');
+        }
+
+        function showSettings() {
+            closeMenu();
+            showScreen('settings');
+        }
+
+        // Menu Functions
+        function toggleMenu() {
+            const menu = document.getElementById('sideMenu');
+            const overlay = document.getElementById('menuOverlay');
+            
+            if (menu.classList.contains('active')) {
+                closeMenu();
+            } else {
+                menu.classList.add('active');
+                overlay.classList.add('active');
+            }
+        }
+
+        function closeMenu() {
+            document.getElementById('sideMenu').classList.remove('active');
+            document.getElementById('menuOverlay').classList.remove('active');
+        }
+
+        // Card Functions
+        function flipCard() {
+            const card = document.getElementById('card');
+            card.classList.toggle('flipped');
+        }
+
+        // Photo Upload
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    cardPhoto = e.target.result;
+                    updatePhotoPreview();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updatePhotoPreview() {
+            if (cardPhoto) {
+                const img = `<img src="${cardPhoto}" alt="Photo">`;
+                document.getElementById('photoPreview').innerHTML = img;
+                document.getElementById('cardPhotoFront').innerHTML = img;
+            }
+        }
+
+        // Settings Functions
+        function saveSettings() {
+            const settings = {
+                photo: cardPhoto,
+                name: document.getElementById('inputName').value,
+                title: document.getElementById('inputTitle').value,
+                rm: document.getElementById('inputRM').value,
+                rg: document.getElementById('inputRG').value,
+                birth: document.getElementById('inputBirth').value,
+                cpf: document.getElementById('inputCPF').value,
+                validity: document.getElementById('inputValidity').value
+            };
+            
+            localStorage.setItem('fiapCardSettings', JSON.stringify(settings));
+            applySettings(settings);
+            
+            alert('Configurações salvas com sucesso!');
+            showHome();
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem('fiapCardSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                applySettings(settings);
+                
+                // Update input fields
+                document.getElementById('inputName').value = settings.name || '';
+                document.getElementById('inputTitle').value = settings.title || '';
+                document.getElementById('inputRM').value = settings.rm || '';
+                document.getElementById('inputRG').value = settings.rg || '';
+                document.getElementById('inputBirth').value = settings.birth || '';
+                document.getElementById('inputCPF').value = settings.cpf || '';
+                document.getElementById('inputValidity').value = settings.validity || '';
+                
+                if (settings.photo) {
+                    cardPhoto = settings.photo;
+                    updatePhotoPreview();
+                }
+            }
+        }
+
+        function applySettings(settings) {
+            document.getElementById('cardName').textContent = settings.name || 'NOME DO ESTUDANTE';
+            document.getElementById('cardTitle').textContent = settings.title || 'NOME DO CURSO';
+            document.getElementById('cardRM').textContent = settings.rm || 'RM: 000000';
+            document.getElementById('cardRG').textContent = settings.rg || 'RG: 00.000.000-0';
+            document.getElementById('cardBirth').textContent = settings.birth || 'DATA DE NASCIMENTO: 00/00/0000';
+            document.getElementById('cardCPF').textContent = settings.cpf || 'CPF: 000.000.000-00';
+            document.getElementById('cardValidity').textContent = settings.validity || 'VALIDADE: MÊS/ANO';
+        }
+
+        // Prevent context menu
+        document.addEventListener('contextmenu', e => e.preventDefault());
+
+        // Handle back button
+        window.addEventListener('popstate', function() {
+            if (currentScreen !== 'home') {
+                showHome();
+            }
+        });
+    </script>
+</body>
+</html>
